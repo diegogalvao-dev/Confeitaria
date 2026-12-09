@@ -296,13 +296,49 @@ header .container {
 
 }
 
+/*phrase*/
+
 .phrase {
   background-color: var(--brown);
+  height: 423px;
+}
+
+.phrase .container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 52px;
+  height: 80%;
+}
+
+.phrase h2 {
+  font-weight: bold;
+  font-size: 39px;
+  color: var(--white);
+}
+
+.signature{
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  align-items: center;
 }
 
 .signature-image img {
   width: 69px;
 }
+
+.signature-name {
+  color: var(--white);
+}
+
+.signature-name p {
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 10px;
+}
+
+/*phrase*/
 
 .gallery {
 }
@@ -317,4 +353,8 @@ footer {
 
 .footer-links img {
   width: 24px;
+}
+
+.divider {
+  height: 160px;
 }
