@@ -343,18 +343,55 @@ header .container {
 .gallery {
 }
 
+/*Gallery*/
+
+/*footer*/
+
 footer {
   background-color: var(--blue);
+}
+
+footer .container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 40px;
+  color: var(--white);
+}
+
+.footer-logo {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  align-items: center;
 }
 
 .footer-logo img {
   width: 77px;
 }
 
+.footer-links {
+  margin-top: 20px;
+}
+
+.footer-links a {
+  width: 30px;
+}
+
 .footer-links img {
-  width: 24px;
+  width: 30px;
+  color: var(--white);
+}
+
+.footer-title p {
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .divider {
   height: 160px;
+} 
+
+.divider-footer {
+  height: 150px;
 }
