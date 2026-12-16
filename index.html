@@ -23,8 +23,19 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap"
       rel="stylesheet"
     />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet"
+    />
   </head>
   <body>
+
+    <div class="promotion">
+      <p>✨ POP-UP 1 DE NOV - RESERVAS ABERTAS!</p>
+
+    </div>
+
     <header>
       <div class="logo-title">
         <div class="logo">
@@ -39,7 +50,7 @@
 
       <nav class="navbar">
         <ul class="nav-links">
-          <li><a href="#home">Inicio</a></li>
+          <li><a href="#">Inicio</a></li>
           <li><a href="#about">Sobre</a></li>
           <li><a href="#works">Nosso trabalho</a></li>
           <li><a href="#contact">Contato</a></li>
@@ -71,7 +82,9 @@
           <div class="hero-content">
             <p>Brownies, NY cookies e criações autoriais</p>
             <h1>Do clássico ao autoral, feito para surpreender.</h1>
-            <a href="#" class="btn-hero">Conheça nossas criações</a>
+            <a href="https://www.instagram.com/duckle.confeitaria/" target="_blank" class="btn-hero"
+              >Conheça nossas criações</a
+            >
 
             <div class="qualitys">
               <div class="quality-items">
@@ -91,6 +104,34 @@
 
           <div class="hero-image">
             <img src="Imagens/Brownies.jpg" alt="Hero Image" />
+
+            <div class="seal">
+              <div class="seal-circle">
+                <!-- Texto circular animado -->
+                <svg class="seal-text" viewBox="0 0 100 100">
+                  <defs>
+                    <path
+                      id="seal-text-path"
+                      d="M 50,50
+                       m -37,0
+                       a 37,37 0 1,1 74,0
+                       a 37,37 0 1,1 -74,0"
+                    />
+                  </defs>
+
+                  <text>
+                    <textPath href="#seal-text-path">100% ARTESANAL • FEITO À MÃO •</textPath>
+                  </text>
+                </svg>
+
+                <!-- Conteúdo central -->
+                <div class="seal-content">
+                  <span class="material-symbols-outlined seal-icon"> cookie </span>
+
+                  <span class="seal-name">Ducklé</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -225,11 +266,22 @@
               </p>
             </div>
 
-            <div class="gallery-images">
-              <img src="Imagens/gallery1.png" alt="Gallery Image 1" />
-              <img src="Imagens/gallery2.png" alt="Gallery Image 2" />
-              <img src="Imagens/gallery3.png" alt="Gallery Image 3" />
+            <div class="gallery-grid">
+              <img class="photo-1" src="Imagens/ImagensGrid/image 1.png" alt="" />
+              <img class="photo-2" src="Imagens/ImagensGrid/image 2.png" alt="" />
+              <img class="photo-3" src="Imagens/ImagensGrid/image 3.png" alt="" />
+              <img class="photo-4" src="Imagens/ImagensGrid/image 4.png" alt="" />
+              <img class="photo-5" src="Imagens/ImagensGrid/image 5.png" alt="" />
+              <img class="photo-6" src="Imagens/ImagensGrid/image 6.png" alt="" />
+              <img class="photo-7" src="Imagens/ImagensGrid/image 7.png" alt="" />
             </div>
+
+            <a
+              href="https://www.instagram.com/duckle.confeitaria/"
+              target="_blank"
+              class="btn-gallery"
+              >Conheça nosso instagram</a
+            >
           </div>
         </div>
       </section>
