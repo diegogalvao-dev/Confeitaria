@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor de Onda SVG em Tempo Real — Ducklé</title>
+  <title>Editor Universal de Onda SVG — Ducklé</title>
   <style>
     :root {
-      --blue: #006BA4;
+      --blue: #0D6DA2;
       --cream: #F8F3EA;
-      --body-bg: #FEF9F0;
-      --orange: #E07020;
-      --panel-bg: #141923;
-      --panel-card: #1d2432;
-      --panel-border: #2e384d;
-      --text-main: #f3f6fb;
-      --text-muted: #9aa7bd;
+      --body-bg: #0f131a;
+      --panel-bg: #151b24;
+      --panel-card: #1c2431;
+      --panel-border: #2a3446;
+      --accent: #38bdf8;
+      --orange: #ff8524;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -26,115 +27,55 @@
     body {
       background-color: var(--body-bg);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #1f242d;
+      color: var(--text-main);
+      min-height: 100vh;
     }
 
-    /* --- PREVIEW DO LAYOUT --- */
-    .preview-stage {
-      position: relative;
+    /* --- ÁREA DE PREVIEW --- */
+    .preview-container {
       background-color: var(--cream);
-      border-bottom: 2px dashed rgba(0, 107, 164, 0.25);
-      overflow: hidden;
-    }
-
-    .mock-header {
-      background-color: var(--blue);
-      height: 92px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 0 24px;
-      color: #fff;
+      color: #1f242d;
       position: relative;
-      z-index: 20;
+      border-bottom: 1px solid var(--panel-border);
+      padding: 24px 0 36px;
     }
 
-    .mock-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .wave-stage {
       position: relative;
-    }
-
-    .mock-logo {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: #084d75;
-      border: 3px solid #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      transform: translateY(22px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      z-index: 30;
-      user-select: none;
-    }
-
-    .mock-logo span:last-child {
-      font-size: 9px;
-      font-weight: 400;
-      opacity: 0.85;
-    }
-
-    .mock-title strong {
-      font-size: 22px;
-      display: block;
-      line-height: 1.1;
-    }
-
-    .mock-title small {
-      font-size: 11px;
-      letter-spacing: 1.2px;
-      color: #d1e7ff;
-    }
-
-    .mock-nav {
-      display: flex;
-      gap: 20px;
-      font-size: 14px;
-      opacity: 0.95;
-    }
-
-    .mock-btn {
-      background: #fff;
-      color: var(--orange);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      width: 100%;
+      height: 190px;
+      z-index: 15;
     }
 
     .wave-wrapper {
       position: relative;
       width: 100%;
-      height: 140px;
-      margin-top: -1px;
-      z-index: 10;
+      height: 100%;
+      overflow: visible;
     }
 
     .wave-wrapper svg.wave-svg {
       display: block;
       width: 100%;
       height: 100%;
+      overflow: visible;
     }
 
-    /* Overlay interativo com pontos de controle sobre a onda */
     .handles-overlay {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 25;
+      z-index: 35;
+      overflow: visible;
       pointer-events: none;
+      transition: opacity 0.15s ease;
     }
 
     .handles-overlay.hidden {
-      display: none;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
     }
 
     .handle-point {
@@ -142,20 +83,41 @@
       cursor: grab;
     }
 
+    .handle-point:hover {
+      filter: brightness(1.18);
+    }
+
     .handle-point:active {
       cursor: grabbing;
     }
 
+    .handle-label {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      fill: #0f172a;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 3px;
+    }
+
     .mock-hero {
-      padding: 18px 8% 36px;
+      padding: 24px 6% 0;
       position: relative;
       z-index: 5;
+      transition: opacity 0.2s ease;
+    }
+
+    .mock-hero.dimmed {
+      opacity: 0.25;
     }
 
     .mock-hero h2 {
-      font-size: clamp(22px, 3vw, 34px);
+      font-size: clamp(20px, 2.6vw, 30px);
       color: #26231e;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .mock-hero p {
@@ -163,20 +125,70 @@
       color: #5c564c;
     }
 
-    /* --- PAINEL DE CONTROLE --- */
-    .editor-panel {
-      max-width: 1280px;
-      margin: 24px auto 48px;
+    /* --- BOTÃO FLUTUANTE --- */
+    .floating-bar {
+      max-width: 1320px;
+      margin: -20px auto 0;
       padding: 0 20px;
+      position: relative;
+      z-index: 40;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .quick-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .quick-toggle:hover {
+      background: #1e293b;
+      border-color: var(--accent);
+    }
+
+    .quick-toggle kbd {
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* --- PAINEL STUDIO --- */
+    .editor-panel {
+      max-width: 1320px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .editor-panel {
+        grid-template-columns: 1fr;
+      }
     }
 
     .panel-box {
       background: var(--panel-bg);
-      color: var(--text-main);
       border: 1px solid var(--panel-border);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .panel-header {
@@ -185,18 +197,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--panel-border);
     }
 
-    .panel-header h1 {
-      font-size: 18px;
+    .panel-header h1, .panel-header h2 {
+      font-size: 16px;
       font-weight: 600;
     }
 
     .panel-header p {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -205,60 +216,181 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
-    button {
+    button, select {
       background: var(--panel-card);
       color: var(--text-main);
       border: 1px solid var(--panel-border);
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    button:hover {
-      border-color: #56688a;
-      background: #252e40;
+    button:hover, select:hover {
+      border-color: #475569;
+      background: #242f40;
     }
 
     button.primary {
       background: var(--blue);
-      border-color: #1685c2;
+      border-color: #0284c7;
       color: #fff;
     }
 
     button.primary:hover {
-      background: #087bb8;
+      background: #0369a1;
     }
 
-    button.active {
-      border-color: var(--orange);
-      color: #ffb074;
+    button.micro {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-card);
+      border: 1px solid var(--panel-border);
+      padding: 4px 10px 4px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* --- INSPETOR MANUAL DE PRECISÃO --- */
+    .precision-box {
+      background: #10151e;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .precision-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .precision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .num-card {
+      background: var(--panel-card);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .num-card span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .num-row {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: #0b0e14;
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .delta-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    .delta-summary strong {
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-card);
+      border-color: var(--panel-border);
+      color: var(--text-main);
     }
 
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .control-card {
       background: var(--panel-card);
       border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .control-card label {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .control-card label strong {
@@ -268,220 +400,479 @@
 
     input[type="range"] {
       width: 100%;
-      accent-color: #2997d4;
+      accent-color: var(--accent);
       cursor: pointer;
-    }
-
-    .code-section {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      align-items: start;
     }
 
     textarea {
       width: 100%;
-      min-height: 138px;
-      background: #0e121a;
-      color: #a7f3d0;
+      min-height: 170px;
+      background: #0b0e14;
+      color: #6ee7b7;
       border: 1px solid var(--panel-border);
       border-radius: 10px;
       padding: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.5;
       resize: vertical;
     }
 
-    .copy-feedback {
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .status-msg {
       font-size: 12px;
-      color: #34d399;
-      margin-top: 6px;
-      text-align: center;
       min-height: 16px;
+      color: #34d399;
+    }
+
+    .status-msg.error {
+      color: #f87171;
+    }
+
+    .helper-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
 
-  <!-- ÁREA DE PREVIEW -->
-  <section class="preview-stage">
-    <header class="mock-header">
-      <div class="mock-brand">
-        <div class="mock-logo" title="Simulação da logo sobre a onda">
-          <span>DUCKLÉ</span>
-          <span>LOGO</span>
-        </div>
-        <div class="mock-title">
-          <strong>Ducklé</strong>
-          <small>PÂTISSERIE FINE</small>
-        </div>
+  <!-- PREVIEW -->
+  <section class="preview-container">
+    <div class="wave-stage" id="waveStage">
+      <div class="wave-wrapper">
+        <svg
+          id="waveSvg"
+          class="wave-svg"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+        >
+          <path id="wavePath" fill="#0D6DA2" />
+        </svg>
+
+        <svg
+          id="handlesSvg"
+          class="handles-overlay"
+          preserveAspectRatio="none"
+        >
+          <g id="guidesGroup"></g>
+          <g id="handlesGroup"></g>
+        </svg>
       </div>
-
-      <nav class="mock-nav">
-        <span>Inicio</span>
-        <span>Sobre</span>
-        <span>Nosso trabalho</span>
-        <span>Contato</span>
-      </nav>
-
-      <div class="mock-btn">Fazer pedido</div>
-    </header>
-
-    <div class="wave-wrapper" id="waveWrapper">
-      <svg
-        id="waveSvg"
-        class="wave-svg"
-        viewBox="0 0 1440 120"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-      >
-        <path
-          id="wavePath"
-          d="M0,0 L1440,0 L1440,35 C1250,115 1050,120 820,85 C580,50 480,35 280,65 C150,85 60,80 0,65 Z"
-          fill="#006BA4"
-        />
-      </svg>
-
-      <!-- Pontos arrastáveis em tempo real -->
-      <svg
-        id="handlesSvg"
-        class="handles-overlay"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-      >
-        <g id="guidesGroup"></g>
-        <g id="handlesGroup"></g>
-      </svg>
     </div>
 
-    <div class="mock-hero">
-      <p>Brownies, NY cookies e criações autoriais</p>
+    <div class="mock-hero" id="mockHero">
+      <p>Brownies, NY cookies e criações autorais</p>
       <h2>Do clássico ao autoral, feito para surpreender.</h2>
     </div>
   </section>
 
-  <!-- PAINEL DE CONTROLES -->
-  <section class="editor-panel">
-    <div class="panel-box">
+  <!-- BOTÃO FLUTUANTE -->
+  <div class="floating-bar">
+    <button id="toggleHandlesBtn" class="quick-toggle">
+      <span id="toggleIcon">👁️</span>
+      <span id="toggleLabel">Ocultar pontos</span>
+      <kbd>H</kbd>
+    </button>
+  </div>
+
+  <!-- PAINEL -->
+  <main class="editor-panel">
+    <section class="panel-box">
       <div class="panel-header">
         <div>
-          <h1>Ajuste da Onda SVG em Tempo Real</h1>
-          <p>Arraste as bolinhas direto na curva ou use os controles abaixo. O código SVG atualiza na hora.</p>
+          <h1>Ajustes da Onda</h1>
+          <p id="subpathInfo">Arraste as bolinhas ou clique em um ponto para ajustar com precisão.</p>
         </div>
         <div class="toolbar">
-          <button id="toggleHandlesBtn" class="active">Pontos na tela: ON</button>
-          <button id="presetLogoLowBtn">Curva baixa na logo</button>
-          <button id="resetBtn">Resetar original</button>
+          <div class="color-picker-wrap">
+            <input type="color" id="waveColorPicker" value="#0D6DA2" />
+            <span id="colorHex">#0D6DA2</span>
+          </div>
+          <button id="flipBtn">⇄ Inverter</button>
+          <button id="loadExampleBtn">Carregar exemplo (2459)</button>
         </div>
+      </div>
+
+      <!-- INSPETOR MANUAL DE PRECISÃO -->
+      <div class="precision-box">
+        <div class="precision-top">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <strong style="font-size:12.5px;">Precisão do ponto:</strong>
+            <select id="nodeSelect"></select>
+          </div>
+          <div class="delta-summary" id="deltaSummary"></div>
+        </div>
+
+        <div class="precision-grid">
+          <div class="num-card">
+            <span>Coordenada X</span>
+            <div class="num-row">
+              <button class="micro" data-nudge="x:-5">-5</button>
+              <button class="micro" data-nudge="x:-1">-1</button>
+              <input type="number" id="exactX" step="0.5" />
+              <button class="micro" data-nudge="x:1">+1</button>
+              <button class="micro" data-nudge="x:5">+5</button>
+            </div>
+          </div>
+
+          <div class="num-card">
+            <span>Coordenada Y</span>
+            <div class="num-row">
+              <button class="micro" data-nudge="y:-5">-5</button>
+              <button class="micro" data-nudge="y:-1">-1</button>
+              <input type="number" id="exactY" step="0.5" />
+              <button class="micro" data-nudge="y:1">+1</button>
+              <button class="micro" data-nudge="y:5">+5</button>
+            </div>
+          </div>
+
+          <div class="num-card">
+            <span>Distância relativa (ΔX / ΔY)</span>
+            <div class="num-row">
+              <input type="number" id="deltaXInput" step="0.5" title="ΔX em relação ao ponto anterior" placeholder="ΔX" />
+              <input type="number" id="deltaYInput" step="0.5" title="ΔY em relação ao ponto anterior" placeholder="ΔY" />
+              <button class="micro" id="applyDeltaBtn">Aplicar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="y">Alturas (Eixo Y)</button>
+        <button class="tab-btn" data-tab="x">Posições (Eixo X)</button>
+        <button class="tab-btn" data-tab="stage">Área de Edição</button>
       </div>
 
       <div class="controls-grid" id="slidersContainer"></div>
+    </section>
 
-      <div class="code-section">
-        <textarea id="svgOutput" spellcheck="false"></textarea>
+    <section class="panel-box">
+      <div class="panel-header">
         <div>
+          <h2>Importar / Exportar SVG</h2>
+          <p>Suporta múltiplos sub-caminhos (<code>M...Z M...Z</code>) com <code>M</code>, <code>L</code>, <code>H</code>, <code>V</code>, <code>C</code> e <code>Z</code>.</p>
+        </div>
+        <div class="toolbar">
+          <button id="importBtn">Aplicar código colado</button>
           <button id="copyBtn" class="primary">Copiar SVG</button>
-          <div class="copy-feedback" id="copyFeedback"></div>
         </div>
       </div>
-    </div>
-  </section>
+
+      <textarea id="svgOutput" spellcheck="false" placeholder="Cole seu código <svg>...</svg> aqui..."></textarea>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="status-msg" id="statusMsg"></span>
+        <button id="clearLabelsBtn" style="font-size: 11px; padding: 4px 8px;">Rótulos: ON</button>
+      </div>
+
+      <p class="helper-hint">
+        <strong>Atalhos:</strong> <strong>H</strong> oculta/mostra pontos · <strong>Setas do teclado</strong> movem o ponto selecionado em 1u (ou 10u com <strong>Shift</strong>).
+      </p>
+    </section>
+  </main>
 
   <script>
-    // Valores originais extraídos do seu <path>:
-    // d="M0,0 L1440,0 L1440,35 C1250,115 1050,120 820,85 C580,50 480,35 280,65 C150,85 60,80 0,65 Z"
-    const INITIAL_STATE = {
-      rightEdgeY: 35,
-      // Curva 1 (direita -> centro): C c1x,c1y c2x,c2y p1x,p1y
-      c1x: 1250, c1y: 115,
-      c2x: 1050, c2y: 120,
-      p1x: 820,  p1y: 85,
-      // Curva 2 (centro -> esquerda/logo): C c3x,c3y c4x,c4y p2x,p2y
-      c3x: 580,  c3y: 50,
-      c4x: 480,  c4y: 35,
-      p2x: 280,  p2y: 65,
-      // Curva 3 (logo -> borda esquerda): C c5x,c5y c6x,c6y leftEdgeY
-      c5x: 150,  c5y: 85,
-      c6x: 60,   c6y: 80,
-      leftEdgeY: 65,
-      waveHeightPx: 140
+    const EXAMPLE_SVG = `<svg
+  class="wave"
+  viewBox="0 597 2459 150"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <path
+    d="M552.336 677.401C224.524 710.742 29.5543 659.965 -1.5 629V747H1410.34H1981.5V705.793L1937.5 696.285C1724.67 663.145 1552.46 725.801 1284.33 677.401C984.798 623.333 962.102 635.724 552.336 677.401ZM1981.5 705.793C2135 678 2295 692 2459 672V747H1981.5Z"
+    fill="#0D6DA2"
+  />
+</svg>`;
+
+    let model = {
+      vbX: 0,
+      vbY: 597,
+      vbW: 2459,
+      vbH: 150,
+      fill: "#0D6DA2",
+      waveHeightPx: 190,
+      commands: []
     };
 
-    const SLIDER_CONFIG = [
-      { key: "leftEdgeY", label: "Borda esquerda (logo)", min: 0, max: 120 },
-      { key: "c6y", label: "Alça esq. altura (C6 Y)", min: 0, max: 140 },
-      { key: "c5y", label: "Alça logo altura (C5 Y)", min: 0, max: 140 },
-      { key: "p2y", label: "Ponto meio-esq. (P2 Y)", min: 0, max: 120 },
-      { key: "c4y", label: "Crista centro-esq. (C4 Y)", min: 0, max: 120 },
-      { key: "c3y", label: "Alça centro (C3 Y)", min: 0, max: 120 },
-      { key: "p1y", label: "Ponto centro (P1 Y)", min: 0, max: 120 },
-      { key: "c2y", label: "Vale direita (C2 Y)", min: 0, max: 140 },
-      { key: "c1y", label: "Alça direita (C1 Y)", min: 0, max: 140 },
-      { key: "rightEdgeY", label: "Borda direita", min: 0, max: 120 },
-      { key: "waveHeightPx", label: "Altura visual da onda (px)", min: 50, max: 220 }
-    ];
-
-    let state = { ...INITIAL_STATE };
+    let activeTab = "y";
+    let showLabels = true;
     let activeDrag = null;
+    let selectedNodeId = null;
 
+    const waveStage = document.getElementById("waveStage");
+    const waveSvg = document.getElementById("waveSvg");
     const wavePath = document.getElementById("wavePath");
-    const waveWrapper = document.getElementById("waveWrapper");
+    const handlesSvg = document.getElementById("handlesSvg");
     const guidesGroup = document.getElementById("guidesGroup");
     const handlesGroup = document.getElementById("handlesGroup");
-    const handlesSvg = document.getElementById("handlesSvg");
     const slidersContainer = document.getElementById("slidersContainer");
     const svgOutput = document.getElementById("svgOutput");
-    const copyFeedback = document.getElementById("copyFeedback");
+    const statusMsg = document.getElementById("statusMsg");
+    const subpathInfo = document.getElementById("subpathInfo");
+    const mockHero = document.getElementById("mockHero");
+    const waveColorPicker = document.getElementById("waveColorPicker");
+    const colorHex = document.getElementById("colorHex");
+    const nodeSelect = document.getElementById("nodeSelect");
+    const exactX = document.getElementById("exactX");
+    const exactY = document.getElementById("exactY");
+    const deltaXInput = document.getElementById("deltaXInput");
+    const deltaYInput = document.getElementById("deltaYInput");
+    const deltaSummary = document.getElementById("deltaSummary");
 
-    function buildPathD(s) {
-      return [
-        `M0,0`,
-        `L1440,0`,
-        `L1440,${Math.round(s.rightEdgeY)}`,
-        `C${Math.round(s.c1x)},${Math.round(s.c1y)} ${Math.round(s.c2x)},${Math.round(s.c2y)} ${Math.round(s.p1x)},${Math.round(s.p1y)}`,
-        `C${Math.round(s.c3x)},${Math.round(s.c3y)} ${Math.round(s.c4x)},${Math.round(s.c4y)} ${Math.round(s.p2x)},${Math.round(s.p2y)}`,
-        `C${Math.round(s.c5x)},${Math.round(s.c5y)} ${Math.round(s.c6x)},${Math.round(s.c6y)} 0,${Math.round(s.leftEdgeY)}`,
-        `Z`
-      ].join(" ");
+    function showStatus(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.classList.toggle("error", isError);
+      setTimeout(() => {
+        if (statusMsg.textContent === text) statusMsg.textContent = "";
+      }, 2800);
+    }
+
+    function parsePathData(d) {
+      const tokens = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi);
+      if (!tokens) return [];
+
+      const cmds = [];
+      let i = 0;
+      let curX = 0, curY = 0;
+      let startX = 0, startY = 0;
+      let currentCmd = null;
+
+      const isLetter = (t) => /^[a-zA-Z]$/.test(t);
+      const nextNum = () => parseFloat(tokens[i++]);
+
+      while (i < tokens.length) {
+        if (isLetter(tokens[i])) currentCmd = tokens[i++];
+        if (!currentCmd) break;
+
+        const isRel = currentCmd === currentCmd.toLowerCase();
+        const type = currentCmd.toUpperCase();
+
+        if (type === "M") {
+          const x = nextNum() + (isRel ? curX : 0);
+          const y = nextNum() + (isRel ? curY : 0);
+          curX = x; curY = y; startX = x; startY = y;
+          cmds.push({ type: "M", pts: [{ x, y }] });
+          currentCmd = isRel ? "l" : "L";
+        } else if (type === "L") {
+          const x = nextNum() + (isRel ? curX : 0);
+          const y = nextNum() + (isRel ? curY : 0);
+          curX = x; curY = y;
+          cmds.push({ type: "L", pts: [{ x, y }] });
+        } else if (type === "H") {
+          curX = nextNum() + (isRel ? curX : 0);
+          cmds.push({ type: "L", pts: [{ x: curX, y: curY }] });
+        } else if (type === "V") {
+          curY = nextNum() + (isRel ? curY : 0);
+          cmds.push({ type: "L", pts: [{ x: curX, y: curY }] });
+        } else if (type === "C") {
+          const x1 = nextNum() + (isRel ? curX : 0);
+          const y1 = nextNum() + (isRel ? curY : 0);
+          const x2 = nextNum() + (isRel ? curX : 0);
+          const y2 = nextNum() + (isRel ? curY : 0);
+          const x = nextNum() + (isRel ? curX : 0);
+          const y = nextNum() + (isRel ? curY : 0);
+          curX = x; curY = y;
+          cmds.push({ type: "C", pts: [{ x: x1, y: y1 }, { x: x2, y: y2 }, { x, y }] });
+        } else if (type === "Z") {
+          curX = startX; curY = startY;
+          cmds.push({ type: "Z", pts: [] });
+          currentCmd = null;
+        } else {
+          i++;
+        }
+      }
+      return cmds;
+    }
+
+    function fmt(n) {
+      return Number(n.toFixed(2));
+    }
+
+    function buildPathD(cmds) {
+      return cmds
+        .map((c) => {
+          if (c.type === "M") return `M${fmt(c.pts[0].x)} ${fmt(c.pts[0].y)}`;
+          if (c.type === "L") return `L${fmt(c.pts[0].x)} ${fmt(c.pts[0].y)}`;
+          if (c.type === "C") return `C${fmt(c.pts[0].x)} ${fmt(c.pts[0].y)} ${fmt(c.pts[1].x)} ${fmt(c.pts[1].y)} ${fmt(c.pts[2].x)} ${fmt(c.pts[2].y)}`;
+          if (c.type === "Z") return "Z";
+          return "";
+        })
+        .join(" ")
+        .replace(/ Z M/g, "ZM");
+    }
+
+    function parseFullSvg(raw) {
+      const dMatch = raw.match(/d=["']([^"']+)["']/i);
+      if (!dMatch) {
+        showStatus("Não encontrei o atributo d=\"...\" no SVG.", true);
+        return false;
+      }
+      const cmds = parsePathData(dMatch[1]);
+      if (!cmds.length) {
+        showStatus("Não foi possível interpretar os comandos do path.", true);
+        return false;
+      }
+      const vbMatch = raw.match(/viewBox=["']\s*([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)[,\s]+([-\d.]+)\s*["']/i);
+      const fillMatch = raw.match(/fill=["'](#[0-9a-fA-F]{3,8})["']/i);
+
+      if (vbMatch) {
+        model.vbX = parseFloat(vbMatch[1]);
+        model.vbY = parseFloat(vbMatch[2]);
+        model.vbW = parseFloat(vbMatch[3]);
+        model.vbH = parseFloat(vbMatch[4]);
+      }
+      if (fillMatch) model.fill = fillMatch[1];
+      model.commands = cmds;
+      return true;
+    }
+
+    function countSubpaths() {
+      return model.commands.filter((c) => c.type === "M").length;
+    }
+
+    function getEditableNodes() {
+      const nodes = [];
+      const usePrefix = countSubpaths() > 1;
+      let prevAnchor = null;
+      let prevNode = null;
+      let subpathIndex = 0;
+      let anchorCount = 0;
+      let ctrlCount = 0;
+
+      model.commands.forEach((cmd, ci) => {
+        if (cmd.type === "M") {
+          subpathIndex++;
+          anchorCount = 1;
+          ctrlCount = 0;
+          const pt = cmd.pts[0];
+          const prefix = usePrefix ? `S${subpathIndex}·` : "";
+          const node = { id: `a-${ci}-0`, pt, type: "anchor", label: `${prefix}P${anchorCount}`, refPt: null };
+          nodes.push(node);
+          prevAnchor = pt;
+          prevNode = node;
+        } else if (cmd.type === "L") {
+          anchorCount++;
+          const pt = cmd.pts[0];
+          const prefix = usePrefix ? `S${subpathIndex}·` : "";
+          const node = { id: `a-${ci}-0`, pt, type: "anchor", label: `${prefix}P${anchorCount}`, refPt: prevNode ? prevNode.pt : null };
+          nodes.push(node);
+          prevAnchor = pt;
+          prevNode = node;
+        } else if (cmd.type === "C") {
+          const [c1, c2, end] = cmd.pts;
+          const prefix = usePrefix ? `S${subpathIndex}·` : "";
+          ctrlCount++;
+          const n1 = { id: `c-${ci}-0`, pt: c1, type: "control", label: `${prefix}C${ctrlCount}a`, anchorRef: prevAnchor, refPt: prevAnchor };
+          const n2 = { id: `c-${ci}-1`, pt: c2, type: "control", label: `${prefix}C${ctrlCount}b`, anchorRef: end, refPt: c1 };
+          anchorCount++;
+          const n3 = { id: `a-${ci}-2`, pt: end, type: "anchor", label: `${prefix}P${anchorCount}`, refPt: prevAnchor };
+          nodes.push(n1, n2, n3);
+          prevAnchor = end;
+          prevNode = n3;
+        } else if (cmd.type === "Z") {
+          prevAnchor = null;
+          prevNode = null;
+        }
+      });
+
+      return nodes;
+    }
+
+    function syncNodeSelector(nodes) {
+      if (!nodes.length) return;
+      if (!selectedNodeId || !nodes.some((n) => n.id === selectedNodeId)) {
+        selectedNodeId = nodes[0].id;
+      }
+      nodeSelect.innerHTML = nodes
+        .map((n) => `<option value="${n.id}" ${n.id === selectedNodeId ? "selected" : ""}>${n.label} (${n.type === "anchor" ? "âncora" : "alça"})</option>`)
+        .join("");
+    }
+
+    function syncPrecisionInspector(nodes) {
+      const node = nodes.find((n) => n.id === selectedNodeId) || nodes[0];
+      if (!node) return;
+      selectedNodeId = node.id;
+      nodeSelect.value = node.id;
+
+      if (document.activeElement !== exactX) exactX.value = fmt(node.pt.x);
+      if (document.activeElement !== exactY) exactY.value = fmt(node.pt.y);
+
+      if (node.refPt) {
+        const dx = node.pt.x - node.refPt.x;
+        const dy = node.pt.y - node.refPt.y;
+        const dist = Math.hypot(dx, dy);
+        if (document.activeElement !== deltaXInput) deltaXInput.value = fmt(dx);
+        if (document.activeElement !== deltaYInput) deltaYInput.value = fmt(dy);
+        deltaSummary.innerHTML = `<span>ΔX: <strong>${fmt(dx)}</strong></span><span>ΔY: <strong>${fmt(dy)}</strong></span><span>Dist: <strong>${fmt(dist)}</strong></span>`;
+      } else {
+        if (document.activeElement !== deltaXInput) deltaXInput.value = 0;
+        if (document.activeElement !== deltaYInput) deltaYInput.value = 0;
+        deltaSummary.innerHTML = `<span>Ponto inicial do sub-caminho</span>`;
+      }
     }
 
     function renderSliders() {
       slidersContainer.innerHTML = "";
-      SLIDER_CONFIG.forEach((cfg) => {
+      if (activeTab === "stage") {
         const card = document.createElement("div");
         card.className = "control-card";
         card.innerHTML = `
-          <label for="input-${cfg.key}">
-            <span>${cfg.label}</span>
-            <strong id="val-${cfg.key}">${Math.round(state[cfg.key])}</strong>
-          </label>
-          <input
-            id="input-${cfg.key}"
-            type="range"
-            min="${cfg.min}"
-            max="${cfg.max}"
-            step="1"
-            value="${state[cfg.key]}"
-          />
+          <label><span>Altura da área de preview (px)</span><strong>${model.waveHeightPx}</strong></label>
+          <input type="range" min="90" max="360" step="1" value="${model.waveHeightPx}" />
+        `;
+        const input = card.querySelector("input");
+        const valEl = card.querySelector("strong");
+        input.addEventListener("input", (e) => {
+          model.waveHeightPx = Number(e.target.value);
+          valEl.textContent = model.waveHeightPx;
+          waveStage.style.height = `${model.waveHeightPx}px`;
+        });
+        slidersContainer.appendChild(card);
+        return;
+      }
+
+      const nodes = getEditableNodes();
+      const minX = Math.floor(model.vbX - 40);
+      const maxX = Math.ceil(model.vbX + model.vbW + 40);
+      const minY = Math.floor(model.vbY - 40);
+      const maxY = Math.ceil(model.vbY + model.vbH + 40);
+
+      nodes.forEach((n) => {
+        const axis = activeTab;
+        const min = axis === "x" ? minX : minY;
+        const max = axis === "x" ? maxX : maxY;
+        const card = document.createElement("div");
+        card.className = "control-card";
+        card.innerHTML = `
+          <label><span>${n.label} (${axis.toUpperCase()})</span><strong id="val-${n.id}">${fmt(n.pt[axis])}</strong></label>
+          <input id="inp-${n.id}" type="range" min="${min}" max="${max}" step="0.5" value="${n.pt[axis]}" />
         `;
         const input = card.querySelector("input");
         input.addEventListener("input", (e) => {
-          state[cfg.key] = Number(e.target.value);
-          updateAll();
+          selectedNodeId = n.id;
+          n.pt[axis] = parseFloat(e.target.value);
+          updateVisualsOnly();
         });
         slidersContainer.appendChild(card);
       });
     }
 
-    function syncSliderValues() {
-      SLIDER_CONFIG.forEach((cfg) => {
-        const input = document.getElementById(`input-${cfg.key}`);
-        const label = document.getElementById(`val-${cfg.key}`);
-        if (input && label) {
-          input.value = Math.round(state[cfg.key]);
-          label.textContent = Math.round(state[cfg.key]);
+    function syncSliders() {
+      if (activeTab === "stage") return;
+      const nodes = getEditableNodes();
+      nodes.forEach((n) => {
+        const inp = document.getElementById(`inp-${n.id}`);
+        const val = document.getElementById(`val-${n.id}`);
+        if (inp && val) {
+          inp.value = n.pt[activeTab];
+          val.textContent = fmt(n.pt[activeTab]);
         }
       });
     }
@@ -490,161 +881,250 @@
       guidesGroup.innerHTML = "";
       handlesGroup.innerHTML = "";
 
-      const nodes = [
-        { id: "rightEdge", x: 1440, y: state.rightEdgeY, type: "anchor", keys: { y: "rightEdgeY" }, title: "Borda direita" },
-        { id: "c1", x: state.c1x, y: state.c1y, type: "control", keys: { x: "c1x", y: "c1y" }, title: "Controle C1" },
-        { id: "c2", x: state.c2x, y: state.c2y, type: "control", keys: { x: "c2x", y: "c2y" }, title: "Controle C2" },
-        { id: "p1", x: state.p1x, y: state.p1y, type: "anchor", keys: { x: "p1x", y: "p1y" }, title: "Ponto P1" },
-        { id: "c3", x: state.c3x, y: state.c3y, type: "control", keys: { x: "c3x", y: "c3y" }, title: "Controle C3" },
-        { id: "c4", x: state.c4x, y: state.c4y, type: "control", keys: { x: "c4x", y: "c4y" }, title: "Controle C4" },
-        { id: "p2", x: state.p2x, y: state.p2y, type: "anchor", keys: { x: "p2x", y: "p2y" }, title: "Ponto P2" },
-        { id: "c5", x: state.c5x, y: state.c5y, type: "control", keys: { x: "c5x", y: "c5y" }, title: "Controle C5" },
-        { id: "c6", x: state.c6x, y: state.c6y, type: "control", keys: { x: "c6x", y: "c6y" }, title: "Controle C6" },
-        { id: "leftEdge", x: 0, y: state.leftEdgeY, type: "anchor", keys: { y: "leftEdgeY" }, title: "Borda esquerda (logo)" }
-      ];
+      const nodes = getEditableNodes();
+      syncNodeSelector(nodes);
+      const scaleFactor = Math.max(model.vbW / 1440, 0.8);
 
-      const lines = [
-        [1440, state.rightEdgeY, state.c1x, state.c1y],
-        [state.p1x, state.p1y, state.c2x, state.c2y],
-        [state.p1x, state.p1y, state.c3x, state.c3y],
-        [state.p2x, state.p2y, state.c4x, state.c4y],
-        [state.p2x, state.p2y, state.c5x, state.c5y],
-        [0, state.leftEdgeY, state.c6x, state.c6y]
-      ];
-
-      lines.forEach(([x1, y1, x2, y2]) => {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", x1);
-        line.setAttribute("y1", y1);
-        line.setAttribute("x2", x2);
-        line.setAttribute("y2", y2);
-        line.setAttribute("stroke", "#ff9e44");
-        line.setAttribute("stroke-width", "1.5");
-        line.setAttribute("stroke-dasharray", "4 4");
-        guidesGroup.appendChild(line);
+      nodes.forEach((n) => {
+        if (n.type === "control" && n.anchorRef) {
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", n.anchorRef.x);
+          line.setAttribute("y1", n.anchorRef.y);
+          line.setAttribute("x2", n.pt.x);
+          line.setAttribute("y2", n.pt.y);
+          line.setAttribute("stroke", "#ff8524");
+          line.setAttribute("stroke-width", 1.5 * scaleFactor);
+          line.setAttribute("stroke-dasharray", `${5 * scaleFactor} ${4 * scaleFactor}`);
+          guidesGroup.appendChild(line);
+        }
       });
 
       nodes.forEach((n) => {
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", n.x);
-        circle.setAttribute("cy", n.y);
-        circle.setAttribute("r", n.type === "anchor" ? "8" : "6.5");
-        circle.setAttribute("fill", n.type === "anchor" ? "#ffffff" : "#ff8524");
-        circle.setAttribute("stroke", "#141923");
-        circle.setAttribute("stroke-width", "2.5");
-        circle.classList.add("handle-point");
+        const isSelected = n.id === selectedNodeId;
+        if (isSelected) {
+          const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          ring.setAttribute("cx", n.pt.x);
+          ring.setAttribute("cy", n.pt.y);
+          ring.setAttribute("r", (n.type === "anchor" ? 12 : 10.5) * scaleFactor);
+          ring.setAttribute("fill", "none");
+          ring.setAttribute("stroke", "#38bdf8");
+          ring.setAttribute("stroke-width", 2.5 * scaleFactor);
+          ring.setAttribute("pointer-events", "none");
+          handlesGroup.appendChild(ring);
+        }
 
-        const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-        title.textContent = `${n.title} (${Math.round(n.x)}, ${Math.round(n.y)})`;
-        circle.appendChild(title);
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", n.pt.x);
+        circle.setAttribute("cy", n.pt.y);
+        circle.setAttribute("r", (n.type === "anchor" ? 7.5 : 6) * scaleFactor);
+        circle.setAttribute("fill", n.type === "anchor" ? "#ffffff" : "#ff8524");
+        circle.setAttribute("stroke", "#0f172a");
+        circle.setAttribute("stroke-width", 2 * scaleFactor);
+        circle.classList.add("handle-point");
 
         circle.addEventListener("pointerdown", (e) => {
           e.preventDefault();
+          selectedNodeId = n.id;
           circle.setPointerCapture(e.pointerId);
           activeDrag = n;
+          mockHero.classList.add("dimmed");
+          updateVisualsOnly();
         });
 
         circle.addEventListener("pointermove", (e) => {
           if (!activeDrag || activeDrag.id !== n.id) return;
           const rect = handlesSvg.getBoundingClientRect();
-          const relX = ((e.clientX - rect.left) / rect.width) * 1440;
-          const relY = ((e.clientY - rect.top) / rect.height) * 120;
-
-          if (n.keys.x) {
-            state[n.keys.x] = Math.max(0, Math.min(1440, relX));
-          }
-          if (n.keys.y) {
-            state[n.keys.y] = Math.max(0, Math.min(130, relY));
-          }
-          updateAll();
+          n.pt.x = model.vbX + ((e.clientX - rect.left) / rect.width) * model.vbW;
+          n.pt.y = model.vbY + ((e.clientY - rect.top) / rect.height) * model.vbH;
+          updateVisualsOnly();
         });
 
-        circle.addEventListener("pointerup", () => {
+        const endDrag = () => {
           activeDrag = null;
-        });
+          mockHero.classList.remove("dimmed");
+        };
+
+        circle.addEventListener("pointerup", endDrag);
+        circle.addEventListener("pointercancel", endDrag);
 
         handlesGroup.appendChild(circle);
+
+        if (showLabels) {
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", n.pt.x);
+          text.setAttribute("y", n.pt.y - 10 * scaleFactor);
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("font-size", `${10 * scaleFactor}px`);
+          text.classList.add("handle-label");
+          text.textContent = n.label;
+          handlesGroup.appendChild(text);
+        }
       });
+
+      syncPrecisionInspector(nodes);
     }
 
     function updateCodeOutput() {
-      const d = buildPathD(state);
+      const d = buildPathD(model.commands);
       svgOutput.value = `<svg
-  viewBox="0 0 1440 120"
+  class="wave"
+  viewBox="${fmt(model.vbX)} ${fmt(model.vbY)} ${fmt(model.vbW)} ${fmt(model.vbH)}"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
   preserveAspectRatio="none"
 >
   <path
     d="${d}"
-    fill="#006BA4"
+    fill="${model.fill}"
   />
 </svg>`;
     }
 
-    function updateAll() {
-      waveWrapper.style.height = `${state.waveHeightPx}px`;
-      wavePath.setAttribute("d", buildPathD(state));
+    function updateVisualsOnly() {
+      wavePath.setAttribute("d", buildPathD(model.commands));
+      wavePath.setAttribute("fill", model.fill);
       renderHandles();
-      syncSliderValues();
+      syncSliders();
       updateCodeOutput();
     }
 
-    // Permite colar/editar o código SVG manualmente também
-    svgOutput.addEventListener("input", () => {
-      const match = svgOutput.value.match(
-        /d="M0,0\s+L1440,0\s+L1440,([-\d.]+)\s+C([-\d.]+),([-\d.]+)\s+([-\d.]+),([-\d.]+)\s+([-\d.]+),([-\d.]+)\s+C([-\d.]+),([-\d.]+)\s+([-\d.]+),([-\d.]+)\s+([-\d.]+),([-\d.]+)\s+C([-\d.]+),([-\d.]+)\s+([-\d.]+),([-\d.]+)\s+0,([-\d.]+)\s+Z"/i
-      );
-      if (!match) return;
-      const [, rightEdgeY, c1x, c1y, c2x, c2y, p1x, p1y, c3x, c3y, c4x, c4y, p2x, p2y, c5x, c5y, c6x, c6y, leftEdgeY] = match.map(Number);
-      state = { ...state, rightEdgeY, c1x, c1y, c2x, c2y, p1x, p1y, c3x, c3y, c4x, c4y, p2x, p2y, c5x, c5y, c6x, c6y, leftEdgeY };
-      waveWrapper.style.height = `${state.waveHeightPx}px`;
-      wavePath.setAttribute("d", buildPathD(state));
+    function updateAll() {
+      waveStage.style.height = `${model.waveHeightPx}px`;
+      const vb = `${fmt(model.vbX)} ${fmt(model.vbY)} ${fmt(model.vbW)} ${fmt(model.vbH)}`;
+      waveSvg.setAttribute("viewBox", vb);
+      handlesSvg.setAttribute("viewBox", vb);
+      waveColorPicker.value = model.fill;
+      colorHex.textContent = model.fill.toUpperCase();
+
+      const subs = countSubpaths();
+      subpathInfo.textContent = `${subs} sub-caminho${subs !== 1 ? "s" : ""} · Clique ou arraste um ponto para ajustar.`;
+
+      renderSliders();
+      updateVisualsOnly();
+    }
+
+    // --- EVENTOS DE PRECISÃO ---
+    nodeSelect.addEventListener("change", (e) => {
+      selectedNodeId = e.target.value;
       renderHandles();
-      syncSliderValues();
     });
 
-    document.getElementById("toggleHandlesBtn").addEventListener("click", (e) => {
-      const btn = e.currentTarget;
+    exactX.addEventListener("input", () => {
+      const node = getEditableNodes().find((n) => n.id === selectedNodeId);
+      if (!node || Number.isNaN(parseFloat(exactX.value))) return;
+      node.pt.x = parseFloat(exactX.value);
+      updateVisualsOnly();
+    });
+
+    exactY.addEventListener("input", () => {
+      const node = getEditableNodes().find((n) => n.id === selectedNodeId);
+      if (!node || Number.isNaN(parseFloat(exactY.value))) return;
+      node.pt.y = parseFloat(exactY.value);
+      updateVisualsOnly();
+    });
+
+    document.querySelectorAll("[data-nudge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [axis, deltaStr] = btn.dataset.nudge.split(":");
+        const node = getEditableNodes().find((n) => n.id === selectedNodeId);
+        if (!node) return;
+        node.pt[axis] += parseFloat(deltaStr);
+        updateVisualsOnly();
+      });
+    });
+
+    document.getElementById("applyDeltaBtn").addEventListener("click", () => {
+      const node = getEditableNodes().find((n) => n.id === selectedNodeId);
+      if (!node) return;
+      const dx = parseFloat(deltaXInput.value) || 0;
+      const dy = parseFloat(deltaYInput.value) || 0;
+      if (node.refPt) {
+        node.pt.x = node.refPt.x + dx;
+        node.pt.y = node.refPt.y + dy;
+      } else {
+        node.pt.x += dx;
+        node.pt.y += dy;
+      }
+      updateVisualsOnly();
+      showStatus("Distância relativa aplicada!");
+    });
+
+    // --- EVENTOS GERAIS ---
+    function toggleHandles() {
       const isHidden = handlesSvg.classList.toggle("hidden");
-      btn.textContent = `Pontos na tela: ${isHidden ? "OFF" : "ON"}`;
-      btn.classList.toggle("active", !isHidden);
+      document.getElementById("toggleLabel").textContent = isHidden ? "Mostrar pontos" : "Ocultar pontos";
+      document.getElementById("toggleIcon").textContent = isHidden ? "🙈" : "👁️";
+    }
+
+    document.getElementById("toggleHandlesBtn").addEventListener("click", toggleHandles);
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key.toLowerCase() === "h") {
+        toggleHandles();
+        return;
+      }
+      const step = e.shiftKey ? 10 : 1;
+      const node = getEditableNodes().find((n) => n.id === selectedNodeId);
+      if (!node) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); node.pt.x -= step; updateVisualsOnly(); }
+      if (e.key === "ArrowRight") { e.preventDefault(); node.pt.x += step; updateVisualsOnly(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); node.pt.y -= step; updateVisualsOnly(); }
+      if (e.key === "ArrowDown") { e.preventDefault(); node.pt.y += step; updateVisualsOnly(); }
     });
 
-    document.getElementById("presetLogoLowBtn").addEventListener("click", () => {
-      state = {
-        ...state,
-        leftEdgeY: 98,
-        c6y: 108,
-        c5y: 102,
-        p2y: 72,
-        c4y: 34,
-        c3y: 48,
-        p1y: 78
-      };
-      updateAll();
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderSliders();
+      });
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state = { ...INITIAL_STATE };
+    waveColorPicker.addEventListener("input", (e) => {
+      model.fill = e.target.value;
+      colorHex.textContent = model.fill.toUpperCase();
+      updateVisualsOnly();
+    });
+
+    document.getElementById("flipBtn").addEventListener("click", () => {
+      const cx = model.vbX + model.vbW / 2;
+      model.commands.forEach((cmd) => cmd.pts.forEach((pt) => { pt.x = cx - (pt.x - cx); }));
       updateAll();
+      showStatus("Onda invertida horizontalmente!");
+    });
+
+    document.getElementById("loadExampleBtn").addEventListener("click", () => {
+      parseFullSvg(EXAMPLE_SVG);
+      updateAll();
+      showStatus("Onda de 2459 carregada!");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      if (parseFullSvg(svgOutput.value)) {
+        updateAll();
+        showStatus("Onda importada com sucesso!");
+      }
+    });
+
+    document.getElementById("clearLabelsBtn").addEventListener("click", (e) => {
+      showLabels = !showLabels;
+      e.currentTarget.textContent = `Rótulos: ${showLabels ? "ON" : "OFF"}`;
+      renderHandles();
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(svgOutput.value);
-        copyFeedback.textContent = "Copiado!";
+        showStatus("SVG copiado para a área de transferência!");
       } catch {
         svgOutput.select();
         document.execCommand("copy");
-        copyFeedback.textContent = "Copiado!";
+        showStatus("SVG copiado!");
       }
-      setTimeout(() => {
-        copyFeedback.textContent = "";
-      }, 1800);
     });
 
-    renderSliders();
+    parseFullSvg(EXAMPLE_SVG);
     updateAll();
   </script>
 </body>

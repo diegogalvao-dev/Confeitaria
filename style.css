@@ -662,6 +662,11 @@ footer .container {
   color: rgba(255, 255, 255, 0.55);
 }
 
+.wave {
+  display: block;
+  width: 100%;
+}
+
 .divider {
   height: 160px;
 }
@@ -725,6 +730,61 @@ footer .container {
 }
 
 /* MOBILE */
+
+@media screen and (max-width: 1032px) {
+  .promotion {
+    padding: 8px 15px;
+    font-size: 14px;
+  }
+
+  .hero-content {
+    width: 530px;
+  }
+
+  .hero-content h1 {
+    font-size: 60px;
+  }
+
+  .hero-content p {
+    font-size: 25px;
+  }
+
+  .quality-items p {
+    font-size: 10px;
+  }
+
+  .hero-image {
+    width: 400px;
+  }
+
+  /*about*/
+
+  .about .container {
+    gap: 0;
+  }
+
+  .about .container h2 {
+    font-size: 50px;
+  }
+
+  .about-content h2 {
+    font-size: 40px;
+  }
+
+  .about .container p {
+    width: 550px;
+  }
+
+  .about-image {
+    width: 380px;
+    height: 450px;
+  }
+
+  .about-image img {
+    width: 155%;
+  }
+}
+
 @media screen and (max-width: 767px) {
   header {
     justify-content: space-between;
@@ -807,20 +867,22 @@ footer .container {
     display: flex;
   }
 
-
-
+  .promotion {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
 }
 
-@media screen and (max-width: 1023px) {
-    .promotion {
-        padding: 8px 15px;
-        font-size: 14px;
-    }
-}
+@media screen and (max-width: 440px) {
+  .header-wave {
+    display: none;
+  }
 
-@media screen and (max-width: 767px) {
-    .promotion {
-        padding: 7px 10px;
-        font-size: 11px;
-    }
+  .hero {
+    display: none;
+  }
+
+  .diviser svg {
+    width: 500px;
+  }
 }
